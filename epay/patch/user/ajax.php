@@ -361,6 +361,7 @@ case 'reg':
 			$_SESSION['reg_submit']=time();
 			// 星楼网络实名核身：注册时发起认证，返回人脸核身承接页地址（失败不阻断注册）
 			$cert_url = '';
+			$cert_qr = '';
 			$cert_error = '';
 			if($certname != '' && $certno != ''){
 				try{
@@ -370,11 +371,20 @@ case 'reg':
 					$certres = $certify->initialize($certname, $certno, $cert_return_url, $cert_notify_url, $uid);
 					$DB->exec("update `pre_user` set `cert`=0,`certtype`=0,`certmethod`=4,`certno`=:certno,`certname`=:certname,`certtoken`=:certtoken where `uid`=:uid", [':certno'=>$certno, ':certname'=>$certname, ':certtoken'=>$certres['biz_no'], ':uid'=>$uid]);
 					$cert_url = $certres['site_url'];
+					$cert_parts = parse_url($cert_url);
+					if(is_array($cert_parts) && !empty($cert_parts['host'])){
+						$cert_scheme = strtolower((string)($cert_parts['scheme'] ?? 'https'));
+						if($cert_scheme !== 'http' && $cert_scheme !== 'https')$cert_scheme = 'https';
+						$cert_host = (string)$cert_parts['host'];
+						if(strpos($cert_host, 'service.') === 0)$cert_host = 'console.'.substr($cert_host, strlen('service.'));
+						$cert_port = isset($cert_parts['port']) ? ':'.(int)$cert_parts['port'] : '';
+						$cert_qr = $cert_scheme.'://'.$cert_host.$cert_port.'/console/qr?size=280&data='.rawurlencode($cert_url);
+					}
 				}catch(Exception $e){
 					$cert_error = '实名认证发起失败：'.$e->getMessage().'，请登录后在实名认证页面重试';
 				}
 			}
-			$result=array("code"=>1,"msg"=>("申请商户成功！".$cert_error),"uid"=>$uid,"key"=>$key,"cert_url"=>$cert_url);
+			$result=array("code"=>1,"msg"=>("申请商户成功！".$cert_error),"uid"=>$uid,"key"=>$key,"cert_url"=>$cert_url,"cert_qr"=>$cert_qr);
 			unset($_SESSION['csrf_token']);
 			if($paystatus == 2){
 				\lib\MsgNotice::send('regaudit', 0, ['uid'=>$uid, 'account'=>$info['email']?$info['email']:$info['phone']]);

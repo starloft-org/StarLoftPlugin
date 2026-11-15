@@ -86,7 +86,7 @@ POST /v2/sms/send  {phone_number_set, template_id, template_params[按顺序], s
 user/ajax.php?act=reg → 校验验证码/姓名/身份证 → 建号 → POST /v2/fv/auth（带 return_url / notify_url）
     ↓ 返回 biz_no + site_url
 写入 pre_user：cert=0, certmethod=4, certno, certname, certtoken=biz_no
-    ↓ 前端跳转 site_url（人脸核身承接页）
+    ↓ 前端展示 site_url 对应二维码（微信 / 支付宝 / 浏览器 / 系统扫码）
 用户完成扫脸
     ├─ 同步回跳 user/alipaycertok.php?state=… → POST /v2/fv/result(sync=1) → status=1 则 cert=1, certtime=NOW()
     └─ 异步通知 user/starloftnotify.php?uid=… → 验签（biz_no/cost/result_code/result_message/status 排序后 HMAC-SHA256）

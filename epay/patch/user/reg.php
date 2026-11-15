@@ -246,9 +246,20 @@ $(document).ready(function(){
 				$("#submit").attr("data-lock", "false");
 				layer.close(ii);
 				if(data.code == 1){
-					if(data.cert_url){
-						layer.alert('商户申请成功！请完成实名认证', {icon: 1}, function(){
-							window.location.href=data.cert_url;
+					if(data.cert_qr){
+						var $qrContent = $('<div style="padding:12px;text-align:center;"></div>');
+						var $qrImage = $('<img alt="人脸核身二维码" style="display:block;width:240px;height:240px;max-width:100%;margin:0 auto 12px;" />').attr('src', data.cert_qr);
+						$qrImage.on('error', function(){
+							$(this).hide();
+						$qrContent.append($('<p class="text-danger"></p>').text('二维码加载失败，请登录后在实名认证页面重试。'));
+						});
+						$qrContent.append($qrImage);
+						$qrContent.append($('<p></p>').text('请使用微信、支付宝、浏览器或系统扫码完成人脸核身'));
+						$qrContent.append($('<p class="text-muted"></p>').text('完成核验后请返回此页面查看结果'));
+						layer.open({type: 1, title: '请扫码完成人脸核身', area: ['320px', '390px'], content: $qrContent, btn: ['我知道了']});
+					}else if(data.cert_url){
+						layer.alert('商户申请成功！实名认证二维码生成失败，请登录后在实名认证页面重试。', {icon: 1}, function(){
+							window.location.href="./login.php";
 						});
 					}else{
 						layer.alert(data.msg?data.msg:'恭喜你，商户申请成功！', {icon: 1}, function(){

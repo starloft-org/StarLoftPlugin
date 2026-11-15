@@ -1118,21 +1118,19 @@ HTML;
     // 辅助：通用 HTML 输出
     // =========================================================
     /**
-     * 核验发起页：PC 展示二维码、移动端直接跳转承接页；
+     * 核验发起页：展示核验二维码，供微信、支付宝、浏览器或系统扫码；
      * 页面轮询核验状态，用户点击「我已完成扫脸」时要求平台立即校对一次上游结果
      */
     protected function buildAuthHtml($authUrl, $bizNo)
     {
-        $url      = htmlspecialchars($authUrl, ENT_QUOTES, 'UTF-8');
-        $urlJson  = json_encode($authUrl, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         $qr       = htmlspecialchars($this->buildQrImageUrl($authUrl), ENT_QUOTES, 'UTF-8');
         $certJson = json_encode((string)$bizNo);
         return <<<HTML
 <div class="kyc-auth-container" style="text-align: center; padding: 20px;">
-    <h5 class="pt-2 font-weight-bold h5 py-4">请使用手机扫码完成人脸核验</h5>
-    <div class="kyc-qr" style="display: none; margin-bottom: 12px;">
+    <h5 class="pt-2 font-weight-bold h5 py-4">请扫码完成人脸核验</h5>
+    <div class="kyc-qr" style="margin-bottom: 12px;">
         <img src="{$qr}" alt="人脸核验二维码" style="width: 240px; height: 240px;">
-        <p class="text-muted small">请使用手机微信 / 浏览器扫码(<b>请勿反复刷新或多次点击</b>,以免重复创建核验任务扣费)</p>
+        <p class="text-muted small">请使用微信、支付宝、浏览器或系统扫码(<b>请勿反复刷新或多次点击</b>,以免重复创建核验任务扣费)</p>
     </div>
     <p class="text-muted small">扫码完成人脸核验后,点击下方按钮查询结果</p>
     <button type="button" id="kyc-done-btn" class="btn btn-primary" style="width:100%;">我已完成扫脸</button>
@@ -1140,16 +1138,8 @@ HTML;
 </div>
 <script>
 (function(){
-    var url      = {$urlJson};
     var certId   = {$certJson};
     var endpoint = '/certification/starloft_certification/getStatus';
-    var mobile   = /Android|iPhone|iPad|iPod|Mobile|MicroMessenger/i.test(navigator.userAgent || '');
-    if (mobile) { window.location.href = url; return; }
-
-    var qr  = document.querySelector('.kyc-qr');
-    var img = qr ? qr.querySelector('img') : null;
-    if (img && img.getAttribute('src')) { qr.style.display = 'block'; }
-
     var btn = document.getElementById('kyc-done-btn');
     var tip = document.getElementById('kyc-poll-tip');
     var stopped = false, inFlight = false, ticks = 0, maxTicks = 200;
@@ -1198,7 +1188,7 @@ HTML;
      * 由核验承接页地址推导二维码图片地址
      *
      * 二维码由平台公开接口 {console 站点}/console/qr 渲染；白标场景按固定子域前缀
-     * 由 service.{域名} 推导 console.{域名}，推导失败返回空串（页面回落为跳转按钮）。
+     * 由 service.{域名} 推导 console.{域名}，推导失败返回空串。
      */
     protected function buildQrImageUrl($authUrl)
     {
