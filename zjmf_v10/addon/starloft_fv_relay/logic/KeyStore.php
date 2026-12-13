@@ -18,6 +18,9 @@ class KeyStore
     /** 防重放 nonce 表（不含表前缀） */
     const NONCE_TABLE = 'starloft_fv_relay_nonce';
 
+    const OWNER_TABLE = 'starloft_fv_relay_owner';
+    const RESOURCE_TYPES = ['fv_order'];
+
     /**
      * 带表前缀的真实表名（ThinkPHP 前缀优先从 Query 取，其次读配置）
      */
@@ -58,6 +61,7 @@ class KeyStore
             \think\Db::execute(self::keyTableSql());
             \think\Db::execute(self::logTableSql());
             \think\Db::execute(self::nonceTableSql());
+            \think\Db::execute(self::ownerTableSql());
         } catch (\Throwable $e) {
             $error = $e->getMessage();
             return false;
@@ -156,6 +160,63 @@ class KeyStore
     }
 
     /** 把多行结果统一成数组（ThinkPHP 的 select() 返回的是集合对象，不是数组） */
+    public static function ownerTableSql()
+    {
+        $table = self::table(self::OWNER_TABLE);
+        return "CREATE TABLE IF NOT EXISTS `${table}` (
+  `upstream_scope` CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `kind` VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `resource_id` VARBINARY(128) NOT NULL,
+  `client_id` INT UNSIGNED NOT NULL,
+  PRIMARY KEY (`upstream_scope`, `kind`, `resource_id`),
+  KEY `idx_client_id` (`client_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+    }
+
+    public static function upstreamScope(array $cfg)
+    {
+        $url = rtrim(trim((string)($cfg['api_url'] ?? '')), '/');
+        $key = trim((string)($cfg['api_key'] ?? ''));
+        return $url !== '' && $key !== '' ? hash('sha256', $url . "\n" . $key) : '';
+    }
+
+    public static function validResource($kind, $id)
+    {
+        return in_array($kind, self::RESOURCE_TYPES, true)
+            && is_string($id) && preg_match('/^[A-Za-z0-9_.:-]{1,128}$/D', $id) === 1;
+    }
+
+    public static function ownsResource($scope, $kind, $resourceID, $clientID)
+    {
+        if ($scope === '' || !self::validResource($kind, $resourceID) || (int)$clientID <= 0) {
+            return false;
+        }
+        return (bool)\think\Db::name(self::OWNER_TABLE)
+            ->where('upstream_scope', $scope)->where('kind', $kind)->where('resource_id', $resourceID)
+            ->where('client_id', (int)$clientID)->find();
+    }
+
+    public static function rememberResource($scope, $kind, $resourceID, $clientID)
+    {
+        if ($scope === '' || !self::validResource($kind, $resourceID) || (int)$clientID <= 0) {
+            return false;
+        }
+        $table = self::table(self::OWNER_TABLE);
+        \think\Db::execute("INSERT INTO `${table}` (upstream_scope, kind, resource_id, client_id)
+            VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE client_id = client_id",
+            [$scope, $kind, $resourceID, (int)$clientID]);
+        return self::ownsResource($scope, $kind, $resourceID, $clientID);
+    }
+
+    public static function ensureOwnerTable()
+    {
+        try {
+            \think\Db::query('SELECT 1 FROM `' . self::table(self::OWNER_TABLE) . '` LIMIT 1');
+        } catch (\Throwable $missing) {
+            \think\Db::execute(self::ownerTableSql());
+        }
+    }
+
     protected static function rows($rows)
     {
         if (is_array($rows)) {

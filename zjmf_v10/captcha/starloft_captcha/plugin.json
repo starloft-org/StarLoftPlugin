@@ -1,0 +1,65 @@
+{
+    "name": "StarLoft 行为验证码",
+    "version": "1.0.0",
+    "description": "对接「星楼网络」行为验证码的验证码插件（智简魔方业务系统 v10）。前端由创蓝 253 TJCaptcha SDK 取得票据，服务端调用平台 /v2/captcha/verify 完成票据校验与计费；支持客户端类型 / 场景 / 验证方式配置。",
+    "author": "StarLoft",
+    "website": "https://docs.starloft.cn/captcha/plugin",
+    "plugin_type": "captcha",
+    "dir": "starloft_captcha",
+    "namespace": "captcha\\starloft_captcha",
+    "class": "StarloftCaptcha",
+    "requires": {
+        "php_version": ">=7.0",
+        "extensions": [
+            "curl",
+            "json"
+        ]
+    },
+    "config": {
+        "api_url": {
+            "title": "平台 API 地址",
+            "type": "text",
+            "required": true,
+            "default": "https://api.starloft.cn"
+        },
+        "api_key": {
+            "title": "平台 API Key",
+            "type": "text",
+            "required": true
+        },
+        "api_secret": {
+            "title": "平台 API Secret",
+            "type": "password",
+            "required": true
+        },
+        "captcha_app_id": {
+            "title": "验证 ID（CaptchaAppId）",
+            "type": "text",
+            "required": true
+        },
+        "client_type": {
+            "title": "客户端类型",
+            "type": "select",
+            "required": false,
+            "default": "web"
+        },
+        "scene": {
+            "title": "应用场景",
+            "type": "select",
+            "required": false,
+            "default": "account"
+        },
+        "verify_type": {
+            "title": "验证方式",
+            "type": "select",
+            "required": false,
+            "default": "slide"
+        },
+        "web_js_url": {
+            "title": "验证码脚本地址",
+            "type": "text",
+            "required": false,
+            "default": "https://service.starloft.cn/captcha/js"
+        }
+    }
+}
