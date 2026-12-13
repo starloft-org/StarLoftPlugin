@@ -1,8 +1,8 @@
-# StarLoft 短信服务(SMS)插件（财务版）— 快速开始
+﻿# StarLoft 短信服务(SMS)插件（财务版）— 快速开始
 
 ## 📦 安装
 
-1. 将 `starloftsms` 上传到 `/public/plugins/sms/starloftsms/`（目录名必须为不含下划线的小写单词，与插件命名空间/类名严格一致）
+1. 将 `starloft_sms` 上传到 `/public/plugins/sms/starloft_sms/`（目录名与插件命名空间/类名严格一致：`starloft_sms` ↔ `sms\starloft_sms\StarloftSmsPlugin`）
 2. 后台：`系统设置 → 短信设置 → 短信接口` → 找到「StarLoft 短信服务」→ 点击「安装」（自动导入全部系统短信模板）
 3. 点击「配置」：
 
@@ -41,7 +41,7 @@ API Secret:   your_api_secret_here
 
 ## 💡 版本信息
 
-- 版本: v3.3.0
+- 版本: v3.4.0
 - 兼容: 智简魔方财务版 3.7.6+
 - 作者: StarLoft
 

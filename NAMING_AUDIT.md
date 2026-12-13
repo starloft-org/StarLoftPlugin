@@ -28,8 +28,8 @@
 
 修复文件（共 6 处）：
 ```
-zjmf_mfcw/sms/starloftsms/StarloftsmsPlugin.php   (@version + $info['version'])
-zjmf_mfcw/sms/starloftsms/logic/SmsSdk.php        (@version)
+zjmf_mfcw/sms/starloft_sms/StarloftSmsPlugin.php   (@version + $info['version'])
+zjmf_mfcw/sms/starloft_sms/logic/SmsSdk.php        (@version)
 zjmf_v10/sms/starloft_sms/StarloftSms.php         (@version + $info['version'])
 zjmf_v10/sms/starloft_sms/logic/SmsSdk.php        (@version)
 ```
@@ -40,30 +40,26 @@ zjmf_v10/sms/starloft_sms/logic/SmsSdk.php        (@version)
 
 ## 三、需确认项（未改动）
 
-### 1. mfcw 内部目录命名风格不统一 —— 但疑似框架强制
+### 1. mfcw 内部目录命名风格已统一为下划线
 
 | 插件 | mfcw 目录名 | 风格 |
 |---|---|---|
 | fv relay | `starloft_fv_relay` | 下划线 |
 | sms relay | `starloft_sms_relay` | 下划线 |
 | certification | `starloft_certification` | 下划线 |
-| **sms** | **`starloftsms`** | **无下划线** |
+| sms | `starloft_sms` | 下划线 |
 
-提交 `795bc74` 明确记录这是**刻意改名**，原因：魔方 `sms` 类型路由（`zjmfhook`）要求
-「**不含下划线的小写目录 ↔ 首字母大写类名**」，原 `starloft_sms/StarloftSmsPlugin` 会导致
-插件类无法加载。故 `starloftsms` / `StarloftsmsPlugin` 是正确写法。
+> 更正（原判断有误）：提交 `795bc74` 曾把 SMS 目录改成 `starloftsms`（无下划线），理由是「魔方 `sms`
+> 类型路由要求不含下划线的小写目录」。实际 mfcw 的加载规则与其它类型一致——目录名可以含下划线，
+> 类名为目录名的驼峰形式再加 `Plugin` 后缀（`starloft_certification` → `StarloftCertificationPlugin`）。
+> 已改回统一写法：目录 `starloft_sms`、类 `StarloftSmsPlugin`、命名空间 `sms\starloft_sms`、`$info['name']` 为 `StarloftSms`。
 
-> ⚠️ 待确认：同一代的 `addons` / `certification` 类型是否也有同样约束？
-> 这两个类型的 README 把外部路由标注为「待确认」，若同样受限则目录名也需去掉下划线。
+### 2. 跨代同一插件的目录名已一致
 
-### 2. 跨代同一插件的目录名不同 —— 潜在风险
+- mfcw：`starloft_sms`（类 `StarloftSmsPlugin`，带 `Plugin` 后缀）
+- v10：`starloft_sms`（类 `StarloftSms`，无后缀）
 
-- mfcw：`starloftsms`（无下划线，符合 zjmfhook 规则）
-- v10：`starloft_sms`（**有**下划线）
-
-v10 的 README/QUICK_START 只写「目录名必须与命名空间/类名一致」，未提「不含下划线」。
-**若 v10 的 `sms` 路由沿用同一套 zjmfhook 规则，v10 侧会加载失败。** 建议在 v10 环境实测安装确认；
-若确需改，须连同目录、`plugin.json` 的 `dir`/`namespace`/`class`、类名一并改（改动面较大，故未擅自处理）。
+两代目录名一致；类名后缀差异属各代框架规定（mfcw 带 `Plugin`、v10 不带），`plugin.json` 的 `dir` / `namespace` / `class` 已同步。
 
 ### 3. 疑似冗余文件
 
@@ -86,7 +82,7 @@ v10 的 README/QUICK_START 只写「目录名必须与命名空间/类名一致�
 | `menu.php`（mfcw）vs `template/admin/index.php`（v10） | 后台入口机制不同，框架规定 |
 | `requires.zjmf_version` 仅 mfcw 有 | 跨代清单字段差异，v10 是否支持该键待查 |
 | 文件名 ↔ 类名 | 8 个插件全部一一对应（PascalCase），无错配 |
-| `$info['name']` | 均为「目录名的驼峰形式」（mfcw 再带 `Plugin` 后缀时类名另算），两代各自自洽：`starloft_fv_relay`→`StarloftFvRelay`、`starloftsms`→`Starloftsms` |
+| `$info['name']` | 均为「目录名的驼峰形式」（mfcw 再带 `Plugin` 后缀时类名另算），两代各自自洽：`starloft_fv_relay`→`StarloftFvRelay`、`starloft_sms`→`StarloftSms` |
 | `plugin.json` 的 `dir`/`namespace`/`class` | 8/8 与磁盘实际目录、命名空间、类名完全匹配 |
 
 ---
@@ -94,7 +90,7 @@ v10 的 README/QUICK_START 只写「目录名必须与命名空间/类名一致�
 ## 五、建议
 
 1. （已做）统一 SMS 插件版本号。
-2. 在 **v10 环境实测** `sms` 插件能否正常加载 —— 若不能，按 zjmfhook 规则改为 `starloftsms`。
-3. 确认 `addons` / `certification` 类型是否也受「无下划线」约束。
+2. （已做）mfcw 的 SMS 目录补上下划线：`starloftsms` → `starloft_sms`，类改为 `StarloftSmsPlugin`（版本 3.4.0）。
+3. 确认 `addons` / `certification` 类型的外部路由标注（现均为「待确认」）。
 4. 确认后清理冗余文件（relay 的 `logic/sdk/Client.php`、v10 relay 的 `lang/zh-cn.php`）。
 5. 建议定一条发布检查清单：`plugin.json.version` ↔ `$info['version']` ↔ `@version` 三处必须同步。

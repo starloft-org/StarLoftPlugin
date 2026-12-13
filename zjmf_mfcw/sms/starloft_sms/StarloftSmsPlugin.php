@@ -1,8 +1,8 @@
 <?php
-namespace sms\starloftsms;
+namespace sms\starloft_sms;
 
 use app\admin\lib\Plugin;
-use sms\starloftsms\logic\SmsSdk;
+use sms\starloft_sms\logic\SmsSdk;
 
 /**
  * StarLoft 短信服务(SMS)插件（智简魔方财务版 · 平台模板型）
@@ -18,21 +18,21 @@ use sms\starloftsms\logic\SmsSdk;
  *   - 发送：/v2/sms/send（按平台模板 ID 发送，模板内容变量由上游按 {s} 顺序替换）
  *
  * @author StarLoft
- * @version 3.3.0
+ * @version 3.4.0
  */
-class StarloftsmsPlugin extends Plugin
+class StarloftSmsPlugin extends Plugin
 {
     /**
-     * 插件基本信息（name 为类名不带 Plugin，作为魔方插件唯一标识；
-     * 必须为不含下划线的驼峰单词，魔方 zjmfhook/cmf_parse_name 按此规则路由）
+     * 插件基本信息（name 为类名去掉 Plugin 后缀，作为魔方插件唯一标识，
+     * 须与插件目录名的驼峰形式一致：starloft_sms ↔ StarloftSms）
      */
     public $info = [
-        'name'        => 'Starloftsms',
+        'name'        => 'StarloftSms',
         'title'       => 'StarLoft 短信服务',
         'description' => 'StarLoft 短信服务（平台模板型 · 国内短信）— 智简魔方财务版',
         'status'      => 1,
         'author'      => 'StarLoft',
-        'version'     => '3.3.0',
+        'version'     => '3.4.0',
         'help_url'    => 'https://docs.starloft.cn/sms/plugin/starloft_sms',
     ];
 

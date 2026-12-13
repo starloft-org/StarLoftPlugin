@@ -1,5 +1,5 @@
 <?php
-namespace sms\starloftsms\logic;
+namespace sms\starloft_sms\logic;
 
 require_once __DIR__ . '/sdk/Client.php';
 require_once __DIR__ . '/sdk/SmsClient.php';
@@ -13,7 +13,7 @@ use StarLoft\Sdk\SmsClient;
  * 本类保留插件侧错误分类与便捷发送逻辑。
  *
  * @author StarLoft
- * @version 3.3.0
+ * @version 3.4.0
  */
 class SmsSdk
 {

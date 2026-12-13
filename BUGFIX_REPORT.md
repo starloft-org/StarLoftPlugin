@@ -1,4 +1,4 @@
-# Plugin 目录 Bug 审计与修复报告
+﻿# Plugin 目录 Bug 审计与修复报告
 
 审计范围：`plugin/` 下 69 个 PHP 文件（智简魔方 `zjmf_mfcw` / `zjmf_v10` 两代插件的短信、人脸、中转插件 + `epay` 覆盖式补丁）。
 验证方式：便携 PHP 8.3.35 `php -l` 全量语法检查 + 关键逻辑脚本验证；签名契约以 Go 服务端实现与官方文档为准。
@@ -33,7 +33,7 @@ zjmf_mfcw/addons/starloft_fv_relay/logic/sdk/Client.php
 zjmf_mfcw/addons/starloft_sms_relay/logic/Relay.php
 zjmf_mfcw/addons/starloft_sms_relay/logic/sdk/Client.php
 zjmf_mfcw/certification/starloft_certification/logic/sdk/Client.php
-zjmf_mfcw/sms/starloftsms/logic/sdk/Client.php
+zjmf_mfcw/sms/starloft_sms/logic/sdk/Client.php
 ```
 另 4 个 `README.md` 的示例代码同样更正，避免开发者照抄错误写法。
 
